@@ -220,43 +220,24 @@ function settings(){const b=(t,on,fn)=>`<button class="${on?'on':''}" onclick="$
  +r('Зикр по умолчанию',`<select class="notranslate" onchange="z=+this.value;count=0;set('cnt',0)">${Z.map((x,i)=>`<option value="${i}" ${i==z?'selected':''}>${x[0]}</option>`).join('')}</select>`)
  +r('Сбросить все настройки','<button onclick="if(confirm(\'OK?\')){try{localStorage.clear()}catch(e){}location.reload()}">Сбросить</button>')}
 
-const BQ=new Audio('baqara.mp3');BQ.preload='metadata';let bqSp=+get('bqs')||.85,bqSave=0,bqLast='',bqErr=0;BQ.defaultPlaybackRate=BQ.playbackRate=bqSp;['preservesPitch','mozPreservesPitch','webkitPreservesPitch'].forEach(p=>BQ[p]=true);
 const bqf=s=>{s=Math.max(0,s|0);const h=s/3600|0;return (h?h+':':'')+String(s%3600/60|0).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')};
-const mini=document.createElement('div');mini.className='mini';mini.style.display='none';document.body.appendChild(mini);mini.onclick=()=>nav.querySelector('[data-t="Бакара"]')?.click();
-function bqUpd(){const d=BQ.duration||7540,c=BQ.currentTime||0,r=$('bq-r'),t=$('bq-t'),p=$('bq-p'),s=bqf(c)+' / '+bqf(d);if(r&&document.activeElement!==r)r.value=Math.round(c/d*1000);if(t&&t.textContent!=s)t.textContent=s;if(p){const v=BQ.paused?'▶':'⏸';if(p.textContent!=v)p.textContent=v}
- const on=!BQ.paused&&!r,mt=on?'🎧 Бакара '+bqf(c):'';if(mt!=bqLast){bqLast=mt;mini.textContent=mt;mini.style.display=on?'flex':'none'}}
-BQ.ontimeupdate=()=>{if(Date.now()-bqSave>4000){bqSave=Date.now();set('bqt',BQ.currentTime|0)}bqUpd()};
-BQ.onpause=()=>{set('bqt',BQ.currentTime|0);bqUpd()};BQ.onplay=bqUpd;
-BQ.onended=()=>{set('bqt',0);BQ.currentTime=0;bqUpd()};
-BQ.onloadedmetadata=()=>{const t=+get('bqt')||0;if(t&&BQ.currentTime<1&&t<BQ.duration-5)BQ.currentTime=t;BQ.playbackRate=bqSp;bqUpd()};
-BQ.onerror=()=>{bqErr=1;const e=$('bq-e');if(e)e.hidden=false};
-if('mediaSession'in navigator&&window.MediaMetadata){navigator.mediaSession.metadata=new MediaMetadata({title:'Сура аль-Бакара',artist:'Коран'});const h=(n,f)=>{try{navigator.mediaSession.setActionHandler(n,f)}catch(e){}};h('play',()=>BQ.play());h('pause',()=>BQ.pause());h('seekbackward',()=>{BQ.currentTime-=30});h('seekforward',()=>{BQ.currentTime+=30})}
-function baqara(){m.innerHTML=card(`<h3>Сура аль-Бакара</h3><div class="ar notranslate" style="text-align:center">سورة البقرة</div><div class="big" id="bq-t" style="font-size:32px">0:00 / 2:05:40</div><input type="range" id="bq-r" min="0" max="1000" value="0" style="width:100%"><p style="text-align:center"><button id="bq-b">⏪ 30</button> <button id="bq-p" style="font-size:28px;padding:8px 24px">▶</button> <button id="bq-f">30 ⏩</button></p><p style="text-align:center">Скорость: ${[.7,.85,1,1.25].map(s=>`<button data-s="${s}" class="${s==bqSp?'on':''}">${s}×</button>`).join(' ')}</p><p id="bq-e" hidden>Файл baqara.mp3 не найден. Положите его в одну папку с сайтом.</p><small>Слушайте целиком: аудио не прервётся, пока вы листаете другие разделы. Место остановки запоминается.</small>`);
- $('bq-p').onclick=()=>{BQ.paused?BQ.play().catch(()=>{$('bq-e').hidden=false}):BQ.pause()};
- $('bq-r').oninput=e=>{BQ.currentTime=(BQ.duration||7540)*e.target.value/1000};
- $('bq-b').onclick=()=>{BQ.currentTime=Math.max(0,BQ.currentTime-30)};$('bq-f').onclick=()=>{BQ.currentTime=BQ.currentTime+30};
- m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{bqSp=+b.dataset.s;set('bqs',bqSp);BQ.defaultPlaybackRate=BQ.playbackRate=bqSp;m.querySelectorAll('[data-s]').forEach(z=>z.classList.toggle('on',z==b))});
- if(bqErr)$('bq-e').hidden=false;bqUpd()}
-T.splice(T.findIndex(x=>x[0]=='Коран')+1,0,['Бакара',baqara]);IC['Бакара']='🎧';
 `Файла нет, играет онлайн-версия (другой чтец).|Файл жок, онлайн версия ойноп жатат (башка кары).|No file; playing the online version (another reciter).|لا يوجد ملف، يُشغَّل الإصدار الإلكتروني (قارئ آخر).
 Не удалось загрузить аудио. Проверьте интернет.|Аудио жүктөлгөн жок. Интернетти текшериңиз.|Audio failed to load. Check your internet.|تعذّر تحميل الصوت. تحقق من الاتصال.`.split('\n').forEach(l=>{const [r,...v]=l.split('|');TR.set(r,v)});
 const SA=new Audio();SA.preload='none';let saN=0,saV=0,saFb=0,saSave=0;
 const sau=n=>'audio/'+String(n).padStart(3,'0')+'.mp3';
 const saNote=()=>saFb==1?'Файла нет, играет онлайн-версия (другой чтец).':saFb>1?'Не удалось загрузить аудио. Проверьте интернет.':'';
 const msBind=(a,t)=>{if(!('mediaSession'in navigator&&window.MediaMetadata))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:'Коран'})}catch(e){}const h=(n,f)=>{try{navigator.mediaSession.setActionHandler(n,f)}catch(e){}};h('play',()=>a.play());h('pause',()=>a.pause());h('seekbackward',()=>{a.currentTime=Math.max(0,a.currentTime-30)});h('seekforward',()=>{a.currentTime+=30})};
-function saLoad(n){try{BQ.pause()}catch(e){}SA.pause();saN=n;saFb=0;SA.src=sau(n);const t=+get('sat'+n)||0;SA.onloadedmetadata=()=>{if(t&&SA.currentTime<1&&t<SA.duration-5)SA.currentTime=t}}
+function saLoad(n){SA.pause();saN=n;saFb=0;SA.src=sau(n);const t=+get('sat'+n)||0;SA.onloadedmetadata=()=>{if(t&&SA.currentTime<1&&t<SA.duration-5)SA.currentTime=t}}
 function saUpd(){const p=$('sa-p');if(!p)return;const on=saN==saV,d=on&&SA.duration||0,c=on?SA.currentTime||0:0,r=$('sa-r'),t=$('sa-t'),s=bqf(c)+' / '+(d?bqf(d):'--:--'),v=on&&!SA.paused?'⏸':'▶',e=$('sa-e');if(r&&document.activeElement!==r)r.value=d?Math.round(c/d*1000):0;if(t.textContent!=s)t.textContent=s;if(p.textContent!=v)p.textContent=v;if(e){const x=on?saNote():'';e.hidden=!x;if(e.textContent!=x)e.textContent=x}}
 SA.ontimeupdate=()=>{if(Date.now()-saSave>4000){saSave=Date.now();set('sat'+saN,SA.currentTime|0)}saUpd()};
-SA.onplay=()=>{try{BQ.pause()}catch(e){}msBind(SA,'Сура '+SRU[saN-1]);saUpd()};
+SA.onplay=()=>{msBind(SA,'Сура '+SRU[saN-1]);saUpd()};
 SA.onpause=()=>{set('sat'+saN,SA.currentTime|0);saUpd()};
 SA.onended=()=>{set('sat'+saN,0);if(saN<114){saLoad(saN+1);SA.play().catch(()=>{});if($('sa-p'))surah(saN-1)}else saUpd()};
 SA.onerror=()=>{if(!saN)return;saFb++;if(saFb==1){SA.src=SURL(saN);SA.play().catch(()=>{})}saUpd()};
-{const o=BQ.onplay;BQ.onplay=()=>{try{SA.pause()}catch(e){}msBind(BQ,'Сура аль-Бакара');o&&o()}}
 
 `Бакара|Бакара|Al-Baqarah
 Сура аль-Бакара|Бакара сүрөөсү|Surah al-Baqarah
 Скорость:|Ылдамдык:|Speed:
-Файл baqara.mp3 не найден. Положите его в одну папку с сайтом.|baqara.mp3 файлы табылган жок. Аны сайт менен бир папкага салыңыз.|baqara.mp3 not found. Put it in the same folder as the site.
 Слушайте целиком: аудио не прервётся, пока вы листаете другие разделы. Место остановки запоминается.|Толугу менен угуңуз: башка бөлүмдөрдү барактаганда аудио токтобойт. Токтогон жер эсте калат.|Listen to the end: the audio keeps playing while you browse other sections. Your place is remembered.`.split('\n').forEach(l=>{const [r,...v]=l.split('|');TR.set(r,v)});
 const nav=document.getElementById('nav');T.forEach(([t,f])=>{const b=document.createElement('button');b.dataset.t=t;b.innerHTML=`<i>${IC[t]||'•'}</i><span>${t}</span>`;b.onclick=()=>{[...nav.children].forEach(x=>x.className='');b.className='on';f()};nav.appendChild(b)});const L=document.createElement('p');LG.forEach(([c,t])=>{const b=document.createElement('button');b.textContent=t;b.dataset.l=c;b.className=c==ui?'on':'';b.style.margin='3px';b.onclick=()=>setLang(c);L.appendChild(b)});document.querySelector('header').prepend(L);L.translate=false;
 document.body.appendChild(nav);const th=document.createElement('button');let dark=(get('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))=='dark';
